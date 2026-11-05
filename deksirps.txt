@@ -1,0 +1,49 @@
+Aplikasi kasir (POS) desktop untuk toko kelontong, minimarket, toko sembako, toko ATK, dan warung, dibangun dengan Java Swing dan SQLite. Jalan offline di Windows, Linux, dan macOS tanpa perlu instal MySQL atau XAMPP: semua data ada di satu file database yang mudah dicadangkan. Tampilannya bergaya Nordic flat (putih tulang, hijau hutan, aksen kayu) dengan font Hanken Grotesk dan IBM Plex Mono, nyaman dipakai kasir seharian.
+
+Kasir cukup scan barcode atau klik kartu produk, mengatur jumlah, memberi diskon, lalu menerima pembayaran tunai, QRIS, atau debit. Struk 58 mm atau 80 mm langsung tampil dan bisa dicetak ke printer thermal. Pemilik toko mendapat laporan omzet, laba kotor, grafik harian, jam ramai, barang terlaris, dan daftar barang yang stoknya menipis. Kodenya rapi berlapis (model, service, UI) dan dilengkapi tes JUnit, cocok untuk dipakai langsung maupun dipelajari untuk tugas kuliah atau skripsi.
+Cara kerja
+Admin mengelola produk (barcode, kategori, satuan, harga beli, harga jual, stok minimum) dan akun kasir. Setiap perubahan stok dicatat di tabel mutasi: stok awal, stok masuk dari supplier, penjualan, koreksi hasil opname, dan pengembalian karena transaksi batal, sehingga riwayat setiap barang bisa ditelusuri.
+
+Di layar kasir, scanner barcode USB mengetik kode ke kolom cari lalu Enter, dan barang langsung masuk keranjang (format 3*kode untuk jumlah 3). Saat bayar, service mengambil ulang harga dan stok dari database, menggabungkan baris yang sama, memvalidasi diskon dan uang bayar, lalu mengurangi stok dengan UPDATE bersyarat di dalam transaksi BEGIN IMMEDIATE. Dengan cara ini stok tidak pernah minus dan nomor nota harian (TK-yyMMdd-0001) tidak pernah dobel walau dua komputer memakai file database yang sama.
+
+Riwayat transaksi bisa difilter per periode, struk bisa dicetak ulang, dan admin bisa membatalkan transaksi dengan alasan (stok otomatis kembali). Laporan menghitung omzet, laba kotor dari harga beli saat transaksi, item terjual, rata-rata belanja, metode bayar, jam ramai, dan produk terlaris, lalu bisa diekspor ke CSV yang aman dibuka di Excel. Password disimpan dengan PBKDF2, akun terkunci 5 menit setelah 5 kali salah, dan akun yang dinonaktifkan langsung tidak bisa bertransaksi.
+Fitur
+Layar kasir layar penuh: grid kartu produk, filter kategori, pencarian nama dan barcode
+Scan barcode dengan scanner USB, pengali jumlah 3*kode
+Keranjang dengan tombol plus/minus, ubah jumlah, dan cek stok langsung
+Diskon nominal atau persen per transaksi
+Pembayaran tunai (uang pas, saran pecahan, kembalian otomatis), QRIS, dan debit
+Struk thermal 58 mm / 80 mm: pratinjau di layar dan cetak ke printer
+Pintasan keyboard F2 cari, F4 diskon, F9 bayar
+Kelola produk: barcode, kategori, satuan, harga beli dan jual, margin otomatis, stok minimum
+Stok masuk dari supplier dan koreksi stok (opname) dengan alasan
+Riwayat mutasi stok per barang (awal, masuk, jual, koreksi, batal)
+Peringatan stok menipis di kasir, halaman produk, dan laporan
+Riwayat transaksi per periode, cetak ulang struk, pembatalan oleh admin dengan stok kembali
+Laporan omzet, laba kotor, jumlah transaksi, rata-rata belanja
+Grafik omzet harian dan grafik jam ramai
+10 produk terlaris dan rekap metode pembayaran
+Ekspor penjualan ke CSV (Excel), aman dari formula injection
+Dua peran: Admin dan Kasir dengan hak akses berbeda
+Password PBKDF2, kunci akun setelah 5 kali salah
+Stok tidak pernah minus dan nomor nota tidak dobel walau dipakai dua komputer
+Cadangkan database sekali klik, data contoh 50 produk dan penjualan 30 hari
+Java 17 + Swing + SQLite + Maven, dilengkapi 18 tes JUnit
+Panduan instalasi
+Kebutuhan: JDK 17 atau lebih baru dan Apache Maven (atau IDE NetBeans / IntelliJ IDEA yang sudah menyertakan Maven). Internet hanya diperlukan saat build pertama.
+
+Ekstrak ZIP ke folder mana saja, misal D:\KasirToko.
+
+Windows: klik dua kali jalankan.bat. Build pertama butuh 1-2 menit untuk mengunduh library. Linux/macOS: buka terminal di folder tersebut lalu jalankan ./jalankan.sh. Lewat IDE: buka folder sebagai proyek Maven, lalu jalankan kelas id.papicode.kasirtoko.App.
+
+Login dengan admin / admin123.
+
+Saat pertama kali, pilih Isi data contoh bila ingin mencoba dengan 50 produk dan penjualan 30 hari, atau abaikan untuk mulai dari nol.
+
+Buka Pengaturan: isi nama toko, alamat, telepon, catatan struk, dan lebar kertas printer. Wajib ganti password admin.
+
+Buka Pengguna untuk membuat akun kasir, lalu Produk & Stok untuk memasukkan barang dagangan.
+
+Pasang driver printer thermal di sistem operasi, lalu coba transaksi dan cetak struk.
+
+Database tersimpan di data/kasir-toko.db. Cadangkan rutin lewat menu Pengaturan → Cadangkan sekarang. Untuk membuat installer .exe, lihat bagian Membuat installer di README.
